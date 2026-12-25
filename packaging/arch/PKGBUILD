@@ -1,0 +1,66 @@
+# Maintainer: nava <nava@noreply.com>
+#
+# Klend-ario for Arch Linux: the weekly calendar window, the command-line tool,
+# the MCP server and the alarm daemon, in one package. Install it, open
+# "Klend-ario" from the application menu: nothing else to set up.
+#
+# Source is the local checkout (own submodules; src_VkCanvasLbLaw / src_VulkanFontEngine are the shared checkouts next to it), so it works before and
+# after a push:
+#     KLEND_SRC=/path/to/src_KlendArio makepkg -f
+# (default: two directories above this file, i.e. the repository root).
+pkgname=klend-ario
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Privacy-first personal calendar: encrypted local database, weekly window, CLI, MCP server, alarms"
+arch=('x86_64')
+url="https://github.com/minervarr/Klend-ario"
+license=('AGPL3')
+depends=('vulkan-icd-loader' 'wayland' 'libxkbcommon' 'libnotify')
+makedepends=('cmake' 'ninja' 'pkgconf' 'slang' 'vulkan-headers' 'wayland-protocols')
+options=('!strip')
+
+_src="${KLEND_SRC:-$startdir/../..}"
+
+build() {
+  cmake -G Ninja -S "$_src" -B "$srcdir/build" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DKLEND_BUILD_GUI=ON \
+    -DKLEND_BUILD_TESTS=OFF \
+    -DVCE_SLANGC=/usr/bin/slangc \
+    -Wno-dev
+  cmake --build "$srcdir/build" --parallel "${KLEND_JOBS:-$(nproc)}" --target \
+    klend_ario_gui klend_ario_cli klend_ario_mcp_server klend_ario_alarmd
+}
+
+package() {
+  local b="$srcdir/build"
+  local app="$pkgdir/usr/lib/klend-ario"
+
+  # The window looks for fonts/ and assets/ (shaders) next to its executable,
+  # so the whole thing lives in one private folder and /usr/bin gets launchers.
+  install -Dm755 "$b/gui/klend_ario_gui" "$app/klend_ario_gui"
+  cp -r "$b/gui/assets" "$app/assets"
+  cp -r "$b/gui/fonts"  "$app/fonts"
+
+  install -Dm755 "$b/cli/klend_ario_cli"            "$pkgdir/usr/bin/klend_ario_cli"
+  install -Dm755 "$b/mcp/klend_ario_mcp_server"     "$pkgdir/usr/bin/klend_ario_mcp_server"
+  install -Dm755 "$b/alarm/klend_ario_alarmd"       "$pkgdir/usr/bin/klend_ario_alarmd"
+
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/klend-ario" <<'EOS'
+#!/bin/sh
+exec /usr/lib/klend-ario/klend_ario_gui "$@"
+EOS
+
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/klend-ario.desktop" <<'EOS'
+[Desktop Entry]
+Type=Application
+Name=Klend-ario
+Comment=Weekly calendar, private and local
+Exec=klend-ario
+Terminal=false
+Categories=Office;Calendar;
+StartupWMClass=klend-ario
+EOS
+
+  # README.md now lives in the sibling repository doc_KlendArio (not packaged from here).
+}
