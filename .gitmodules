@@ -4,6 +4,3 @@
 [submodule "assets/fonts"]
 	path = assets/fonts
 	url = https://github.com/minervarr/fonts
-[submodule "libs/firstparty/pe-holiday-calc"]
-	path = libs/firstparty/pe-holiday-calc
-	url = https://github.com/minervarr/src_PeHolidayCalc.git

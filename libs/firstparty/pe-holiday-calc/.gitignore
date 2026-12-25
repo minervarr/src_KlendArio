@@ -1,0 +1,105 @@
+# ── C++ / CMake build trees (the C++17 port) ──────────────────────────────
+# Never commit: build trees, compiler databases, object/library files.
+# The supported layout is out-of-source (`cmake -S . -B build`), so match the
+# usual out-of-source directory names without swallowing source directories.
+/build/
+/build-*/
+/build_*/
+/build.*/
+/cmake-build-*/
+/out/
+/install/
+/_deps/
+/vcpkg_installed/
+/.cxx/
+/.externalNativeBuild/
+
+# ── In-source CMake / Ninja / CTest artifacts ─────────────────────────────
+# Only land in the tree after a stray `cmake .`; ignored defensively.
+/CMakeCache.txt
+/CMakeFiles/
+/CMakeUserPresets.json
+/compile_commands.json
+/cmake_install.cmake
+/DartConfiguration.tcl
+/CTestTestfile.cmake
+/Testing/
+/build.ninja
+/rules.ninja
+/.ninja_deps
+/.ninja_log
+/Makefile
+/install_manifest.txt
+
+# ── Compiler / linker / archiver output ───────────────────────────────────
+*.o
+*.obj
+*.lo
+*.la
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exp
+*.exe
+*.pdb
+*.ilk
+*.gch
+*.pch
+*.d
+*.dSYM/
+a.out
+
+# ── Coverage / profiling / benchmark / coredump output ────────────────────
+*.gcda
+*.gcno
+*.gcov
+*.lcov
+/lcov.info
+/coverage/
+*.profraw
+*.profdata
+/perf.data*
+/callgrind.out.*
+/massif.out.*
+/cachegrind.out.*
+/vgcore.*
+/core
+/core.[0-9]*
+*.log
+
+# ── Editor / IDE / OS cruft ───────────────────────────────────────────────
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*.sw?
+*~
+.idea/
+.vscode/
+.vs/
+*.user
+*.suo
+*.VC.db
+CMakeSettings.json
+.clangd/
+.cache/
+.ccls-cache/
+.history/
+*.orig
+*.rej
+*.bak
+*.tmp
+
+# ── Local environment / secrets ───────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Locally-built helper binaries ─────────────────────────────────────────
+# git_wrapper is a compiled ELF and not built from this repository's source.
+/git_wrapper

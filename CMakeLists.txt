@@ -40,13 +40,10 @@ add_subdirectory(libs/firstparty/archive_engine/core archive_engine_build)
 # ---------------------------------------------------------------------------
 # pe-holiday-calc — first-party C++17 holiday library (Peru today).
 #
-# Built from the nested checkout at libs/firstparty/pe-holiday-calc. Its own
+# Built from the plain directory libs/firstparty/pe-holiday-calc (absorbed from the former src_PeHolidayCalc repository). Its own
 # suites run through the parent's CTest; its example is not built here.
-# Promoting the directory to a pinned git submodule is recorded in
-# essentialAgent/MEMORY.md §4.
 # ---------------------------------------------------------------------------
-# The library's own suites are not here: they live in test_PeHolidayCalc and are
-# registered by test_KlendArio (tests/peh_tests.cmake of that repository).
+# The library's own suites are not here: they live in test_KlendArio (pe_holiday/tests/peh_tests.cmake).
 add_subdirectory(libs/firstparty/pe-holiday-calc pe_holiday_calc_build)
 
 # ---------------------------------------------------------------------------
