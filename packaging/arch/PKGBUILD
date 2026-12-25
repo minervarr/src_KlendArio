@@ -4,9 +4,9 @@
 # the MCP server and the alarm daemon, in one package. Install it, open
 # "Klend-ario" from the application menu: nothing else to set up.
 #
-# Source is the local checkout (own submodules; src_VkCanvasLbLaw / src_VulkanFontEngine are the shared checkouts next to it), so it works before and
+# Source is the local checkout (own submodules; src-vulkan-canvas-engine / src-vulkan-font-engine are the shared checkouts next to it), so it works before and
 # after a push:
-#     KLEND_SRC=/path/to/src_KlendArio makepkg -f
+#     KLEND_SRC=/path/to/src-klendario makepkg -f
 # (default: two directories above this file, i.e. the repository root).
 pkgname=klend-ario
 pkgver=0.1.0
@@ -62,5 +62,5 @@ Categories=Office;Calendar;
 StartupWMClass=klend-ario
 EOS
 
-  # README.md now lives in the sibling repository doc_KlendArio (not packaged from here).
+  # README.md now lives in the sibling repository doc-klendario (not packaged from here).
 }
