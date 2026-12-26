@@ -1,0 +1,26 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=2.2cm]{geometry}\usepackage{enumitem}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{ESSENCE of src\_Klendario}\author{Doc\_Klendario}\date{2026-12-26}
+\begin{document}\maketitle
+\section*{What the essential code is}
+Klend-ario is a privacy-first, AI-native personal calendar: one encrypted SQLite file (SQLite3MultipleCiphers), queryable, rendered as a weekly view. The repository root is the essential part (no \code{core/} wrapper):
+\begin{itemize}[nosep]
+\item \code{include/klend\_ario/}, \code{src/}, \code{sql/}: \code{klend\_ario\_core}, ALL calendar logic (events, time expressions, queries, conflicts, free slots, stats, import/export, sync, alarm computation, holidays, diagnostics). Portable: no OS headers, no JNI, no \code{\#ifdef} per platform; it knows no front end exists.
+\item \code{gui/}: the weekly 16:9 view. \code{klend\_ario\_view} (layout, local-day resolution, theme, draw-op scene, editor model) is pure and always built; the window half (\code{klend\_ario\_gui}, \code{KLEND\_BUILD\_GUI=ON}) consumes the sibling repos \code{src\_VkCanvasLbLaw} and \code{src\_VulkanFontEngine}. The default for GUI applications applies: the interface is shared by desktop and phone and therefore lives here.
+\item \code{alarm/}: the alarm engine (\code{klend\_ario\_alarm}: engine plus the abstract \code{Notifier}).
+\item \code{libs/thirdparty/sqlite3mc}: vendored amalgamation, so every platform builds the same storage engine. \code{libs/firstparty/pe-holiday-calc}: first-party holiday library (absorbed from the former \code{src\_PeHolidayCalc}; its suites are in \code{test\_Klendario/pe\_holiday}).
+\end{itemize}
+\section*{Libraries bundled (submodules, folder = repo name)}
+\code{libs/firstparty/src\_ArchiveEngine} (only \code{arc\_fs}/\code{arc\_util}: paths, layout, state directory; the network, archive and tag modules are forced OFF). \code{assets/fonts} (repo \code{assets-fonts}): fonts of the GUI.
+\section*{What is deliberately NOT inside}
+\begin{itemize}[nosep]
+\item \code{cli/} (the \code{klend\_ario} command line) and \code{mcp/} (the stdio MCP server for AI agents): developer front ends, now in \code{test\_Klendario/cli} and \code{test\_Klendario/mcp}. Undo: move the folders back and re-add the two \code{add\_subdirectory} lines.
+\item Build/run scripts, the Arch package, the Python build tool, demos: already in \code{test\_Klendario}. Manuals and agent documents: \code{doc\_Klendario}.
+\item Personal settings and the user's database: configuration, never source.
+\end{itemize}
+\section*{What each platform repo must provide}
+Entry point and packaging (a \code{.zst} for Linux), desktop file, window-system glue (today Wayland through \code{src\_VkCanvasLbLaw}, see its recipes), the autostart/launch of the alarm daemon. Not created yet: no public application is ready. Open point recorded in the roadmap: \code{alarm/src/main.cc} (the \code{klend\_ario\_alarmd} executable) and \code{alarm/src/notifier\_libnotify.cc} (libnotify backend, Linux) are platform glue that will move to \code{src\_linux\_Klendario} when it exists; they stay for now because the alarm feature would otherwise have no working backend. The Android port is deferred.
+\section*{How another application embeds it}
+\code{add\_subdirectory(src\_Klendario)} after setting nothing else: it configures standalone (\code{cmake -S src\_Klendario}), defines \code{klend\_ario\_core}, \code{klend\_ario\_view}, \code{klend\_ario\_alarm}; link \code{klend\_ario\_core} and include \code{klend\_ario/*.hh}. Time is unix seconds UTC; a day is \code{[0,86400)}.
+\end{document}

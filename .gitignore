@@ -2,17 +2,18 @@
 build/
 build_*/
 
-# Python build tool (zipapp + caches)
+# Python caches
 __pycache__/
 *.py[cod]
-scripts/*.pyz
 .venv/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
 
-# CMake
+# clangd-ready: compilation database links, cache and workspace config (never versioned)
 compile_commands.json
+.cache/
+.clangd
 
 # OS junk
 .DS_Store
@@ -22,6 +23,3 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
-
-# bdc-generated clangd database pointer
-.clangd

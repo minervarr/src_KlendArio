@@ -1,5 +1,5 @@
-[submodule "libs/firstparty/archive_engine"]
-	path = libs/firstparty/archive_engine
+[submodule "libs/firstparty/src_ArchiveEngine"]
+	path = libs/firstparty/src_ArchiveEngine
 	url = https://github.com/minervarr/src_ArchiveEngine.git
 [submodule "assets/fonts"]
 	path = assets/fonts

@@ -22,7 +22,7 @@ option(KLEND_BUILD_GUI "Build the weekly view window + capture tool (needs Vulka
 # subproject, registers every test with CTest and builds the gui tools).
 
 # ---------------------------------------------------------------------------
-# archive_engine (framework submodule) — only arc_fs is wanted.
+# src_ArchiveEngine (library submodule) — only arc_fs is wanted.
 #
 # The storage vocabulary (paths/layout/walk) is all this app consumes. The
 # other three modules belong to the downloader stack: arc_net and arc_tag are
@@ -35,7 +35,7 @@ set(ARC_BUILD_NET     OFF CACHE BOOL "" FORCE)
 set(ARC_BUILD_TAG     OFF CACHE BOOL "" FORCE)
 set(ARC_BUILD_FS      ON  CACHE BOOL "" FORCE)
 set(ARC_BUILD_FS_TESTS OFF CACHE BOOL "" FORCE)
-add_subdirectory(libs/firstparty/archive_engine/core archive_engine_build)
+add_subdirectory(libs/firstparty/src_ArchiveEngine archive_engine_build)
 
 # ---------------------------------------------------------------------------
 # pe-holiday-calc — first-party C++17 holiday library (Peru today).
@@ -64,13 +64,59 @@ else()
 endif()
 
 # ---------------------------------------------------------------------------
-# The app: core (all logic), then the frontends. core/ never links a frontend;
-# frontends link core. cli/ is the MVP frontend; gui/ is the weekly view (its
-# pure geometry builds and tests today; the vk_canvas renderer is gated on the
-# Vulkan SDK + slangc).
+# klend_ario_core: ALL calendar logic (repo root: include/, src/, sql/).
+#
+# Portable by construction: no OS SDK headers, no JNI, no #ifdef _WIN32 /
+# __ANDROID__, and no knowledge that a frontend exists. It links arc_fs/arc_util
+# for the storage vocabulary and the C sqlite3 API, and nothing else.
 # ---------------------------------------------------------------------------
-add_subdirectory(core)
-add_subdirectory(cli)
+
+# The schema is authored as SQL (sql/schema.sql) and embedded at configure
+# time, so there is exactly ONE copy of it and the binary carries it.
+file(READ ${CMAKE_CURRENT_SOURCE_DIR}/sql/schema.sql KLEND_ARIO_SCHEMA_SQL)
+configure_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/sql/schema_sql.hh.in
+    ${CMAKE_CURRENT_BINARY_DIR}/generated/klend_ario/schema_sql.hh
+    @ONLY)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+             ${CMAKE_CURRENT_SOURCE_DIR}/sql/schema.sql)
+
+add_library(klend_ario_core STATIC
+    src/db.cc
+    src/schema.cc
+    src/event.cc
+    src/timeexpr.cc
+    src/query.cc
+    src/conflict.cc
+    src/free.cc
+    src/stats.cc
+    src/diagnostics.cc
+    src/export.cc
+    src/import.cc
+    src/alarm.cc
+    src/sync.cc
+    src/holidays.cc)
+
+target_include_directories(klend_ario_core
+    PUBLIC  include
+    PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated)
+# arc_fs is PUBLIC: db.hh uses arc::Result. pe_holiday_calc is PUBLIC because
+# klend_ario/holidays.hh exposes its Holiday/Date types. sqlite3mc is PRIVATE.
+target_link_libraries(klend_ario_core
+    PUBLIC  arc_fs
+            pe_holiday_calc
+    PRIVATE sqlite3mc)
+
+if(MSVC)
+    target_compile_options(klend_ario_core PRIVATE /W3 /utf-8)
+else()
+    target_compile_options(klend_ario_core PRIVATE -Wall)
+endif()
+
+# ---------------------------------------------------------------------------
+# Shared pieces of the app: the weekly view (gui/) and the alarm engine
+# (alarm/). They link core; core never links them. The developer front ends
+# (klend_ario_cli, the MCP server) live in test_Klendario.
+# ---------------------------------------------------------------------------
 add_subdirectory(gui)
-add_subdirectory(mcp)
 add_subdirectory(alarm)

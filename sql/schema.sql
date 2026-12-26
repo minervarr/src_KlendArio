@@ -5,7 +5,7 @@
 -- safe on every open and there is never a destructive statement in this file.
 --
 -- This is the ONE copy of the schema: it is embedded into the binary at
--- configure time (see core/CMakeLists.txt) rather than restated in C++.
+-- configure time (see CMakeLists.txt) rather than restated in C++.
 
 CREATE TABLE IF NOT EXISTS meta (
     key   TEXT PRIMARY KEY,
