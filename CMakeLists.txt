@@ -1,13 +1,14 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(klend_ario VERSION 0.1.0 LANGUAGES C CXX)
 
-# ---- Shared first-party libraries (T30): ONE checkout of each, next to the apps, never a per-app copy.
-# Override any of them with -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=... -DVKC_DIR=...
-# Defaults are the sibling repositories src_VkCanvasLbLaw / src_VulkanFontEngine / src_VkCompute.
-get_filename_component(MINERVARR_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw checkout (shared)")
-set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine checkout (shared)")
-set(VKC_DIR         "${MINERVARR_ROOT}/src_VkCompute"        CACHE PATH "src_VkCompute checkout (shared, optional)")
+# ---- Bundled first-party library (submodule, named like its repository): the Vulkan canvas framework, used only
+# by the weekly view window (gui/). It nests src_VulkanFontEngine (git submodule update --init --recursive).
+# Override with -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=...
+set(VK_CANVAS_DIR   "${CMAKE_CURRENT_LIST_DIR}/libs/firstparty/src_VkCanvasLbLaw" CACHE PATH "src_VkCanvasLbLaw (submodule)")
+set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (nested in src_VkCanvasLbLaw)")
+# The Wayland window glue is per platform and is NOT in this repository: a platform repo (or test_Klendario, which
+# defaults it to test_VkCanvasLbLaw/glue/linux) says where its copy is. Empty = the window half is not built.
+set(KLEND_GLUE_LINUX_DIR "" CACHE PATH "Linux Wayland glue dir (vk_canvas_wayland, app_shell_wayland)")
 
 # ---------------------------------------------------------------------------
 # C++17 with no compiler extensions, matching the rest of this workspace.
