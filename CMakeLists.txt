@@ -3,11 +3,11 @@ project(klend_ario VERSION 0.1.0 LANGUAGES C CXX)
 
 # ---- Shared first-party libraries (T30): ONE checkout of each, next to the apps, never a per-app copy.
 # Override any of them with -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=... -DVKC_DIR=...
-# Defaults are the sibling repositories src-vulkan-canvas-engine / src-vulkan-font-engine / src-vulkan-compute-engine.
+# Defaults are the sibling repositories src_VkCanvasLbLaw / src_VulkanFontEngine / src_VkCompute.
 get_filename_component(MINERVARR_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src-vulkan-canvas-engine"   CACHE PATH "src-vulkan-canvas-engine checkout (shared)")
-set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src-vulkan-font-engine" CACHE PATH "src-vulkan-font-engine checkout (shared)")
-set(VKC_DIR         "${MINERVARR_ROOT}/src-vulkan-compute-engine"        CACHE PATH "src-vulkan-compute-engine checkout (shared, optional)")
+set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw checkout (shared)")
+set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine checkout (shared)")
+set(VKC_DIR         "${MINERVARR_ROOT}/src_VkCompute"        CACHE PATH "src_VkCompute checkout (shared, optional)")
 
 # ---------------------------------------------------------------------------
 # C++17 with no compiler extensions, matching the rest of this workspace.
@@ -18,7 +18,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(KLEND_BUILD_GUI "Build the weekly view window + capture tool (needs Vulkan SDK, slangc, Wayland/xkb); the pure view layer always builds" OFF)
 
-# The tests live in the sibling repository test-klendario (it adds this directory as a
+# The tests live in the sibling repository test_Klendario (it adds this directory as a
 # subproject, registers every test with CTest and builds the gui tools).
 
 # ---------------------------------------------------------------------------
@@ -43,7 +43,7 @@ add_subdirectory(libs/firstparty/archive_engine/core archive_engine_build)
 # Built from the plain directory libs/firstparty/pe-holiday-calc (absorbed from the former src_PeHolidayCalc repository). Its own
 # suites run through the parent's CTest; its example is not built here.
 # ---------------------------------------------------------------------------
-# The library's own suites are not here: they live in test-klendario (pe_holiday/tests/peh_tests.cmake).
+# The library's own suites are not here: they live in test_Klendario (pe_holiday/tests/peh_tests.cmake).
 add_subdirectory(libs/firstparty/pe-holiday-calc pe_holiday_calc_build)
 
 # ---------------------------------------------------------------------------

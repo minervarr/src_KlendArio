@@ -145,5 +145,5 @@ if(KLEND_BUILD_GUI)
     add_dependencies(klend_ario_gui klend_ario_gui_assets)
 
     # klend_ario_capture and klend_ario_edit_bench (dev tooling / benchmark) now live in
-    # the sibling repository test-klendario, which builds them against these targets.
+    # the sibling repository test_Klendario, which builds them against these targets.
 endif()
